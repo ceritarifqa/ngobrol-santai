@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ngobrol Santai — TemanKreativ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-dark: #1b3d2f;
+      --green-mid: #2d5a3d;
+      --green-light: #4a7c59;
+      --green-pale: #d4e6da;
+      --cream: #f5f0e8;
+      --cream-dark: #ede6d6;
+      --gold: #c9973a;
+      --gold-light: #e8b84b;
+      --white: #ffffff;
+      --text-dark: #1b3d2f;
+      --text-muted: #6b8c76;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      padding: 0 20px 60px;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      text-align: center;
+      padding: 40px 0 24px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-dark);
+      color: var(--cream);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 20px;
+    }
+
+    .brand-badge span { color: var(--gold-light); }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(42px, 12vw, 58px);
+      font-weight: 900;
+      line-height: 1.0;
+      color: var(--green-dark);
+      letter-spacing: -1px;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--green-light);
+      display: block;
+    }
+
+    .hero-sub {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 20px;
+      text-align: left;
+      background: var(--white);
+      border: 1.5px solid var(--green-pale);
+      border-radius: 16px;
+      padding: 16px 20px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--green-dark);
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      background: var(--green-dark);
+      color: var(--cream);
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-hl {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* ── TOPIC CARD ── */
+    .topic-section {
+      margin-top: 28px;
+    }
+
+    .topic-card {
+      background: var(--green-dark);
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+
+    .topic-card::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .topic-card::after {
+      content: '';
+      position: absolute;
+      bottom: -30px; left: -30px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: rgba(201,151,58,0.08);
+    }
+
+    .topic-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 14px;
+    }
+
+    .topic-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(20px, 5.5vw, 26px);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.35;
+      position: relative;
+      z-index: 1;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .topic-text.fade-out {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+
+    .topic-text.fade-in {
+      animation: fadeSlideIn 0.4s ease forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .topic-placeholder {
+      font-size: 15px;
+      color: rgba(255,255,255,0.35);
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    /* ── TIMER ── */
+    .timer-ring-wrap {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-ring-container {
+      position: relative;
+      width: 110px;
+      height: 110px;
+    }
+
+    .timer-svg {
+      transform: rotate(-90deg);
+      width: 110px;
+      height: 110px;
+    }
+
+    .timer-track {
+      fill: none;
+      stroke: var(--green-pale);
+      stroke-width: 6;
+    }
+
+    .timer-progress {
+      fill: none;
+      stroke: var(--gold);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 283;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+    }
+
+    .timer-progress.urgent {
+      stroke: #e05c5c;
+    }
+
+    .timer-display {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--green-dark);
+      line-height: 1;
+    }
+
+    .timer-sec-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .timer-status {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn-spin {
+      flex: 1;
+      background: var(--green-dark);
+      color: var(--white);
+      border: none;
+      border-radius: 100px;
+      padding: 16px 24px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-spin:hover {
+      background: var(--green-mid);
+      transform: translateY(-2px);
+    }
+
+    .btn-spin:active { transform: translateY(0); }
+
+    .btn-spin .spin-icon {
+      display: inline-block;
+      transition: transform 0.6s ease;
+    }
+
+    .btn-spin:hover .spin-icon { transform: rotate(180deg); }
+
+    .btn-timer {
+      flex: 1;
+      background: transparent;
+      color: var(--green-dark);
+      border: 2px solid var(--green-dark);
+      border-radius: 100px;
+      padding: 16px 20px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-timer:hover {
+      background: var(--green-dark);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    .btn-timer:active { transform: translateY(0); }
+
+    .btn-timer.running {
+      background: #e05c5c;
+      border-color: #e05c5c;
+      color: white;
+    }
+
+    .btn-timer.running:hover {
+      background: #c94f4f;
+      border-color: #c94f4f;
+    }
+
+    /* ── GOLD DIVIDER ── */
+    .gold-divider {
+      width: 48px;
+      height: 3px;
+      background: var(--gold);
+      border-radius: 100px;
+      margin: 36px auto 0;
+    }
+
+    /* ── FOOTER ── */
+    .footer-note {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ── TOPIC COUNT BADGE ── */
+    .topic-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--cream-dark);
+      border: 1px solid var(--green-pale);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 100px;
+      margin-top: 10px;
+    }
+
+    /* ── SHAKE ANIMATION ── */
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-6px) rotate(-1deg); }
+      40%      { transform: translateX(6px) rotate(1deg); }
+      60%      { transform: translateX(-4px); }
+      80%      { transform: translateX(4px); }
+    }
+
+    .shake { animation: shake 0.4s ease; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 360px) {
+      .btn-row { flex-direction: column; }
+      .hero-title { font-size: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div class="brand-badge">🌿 <span>Teman</span>Kreativ Gathering</div>
+      <h1 class="hero-title">Ngobrol<em>Santai</em></h1>
+      <p class="hero-sub">Topik random seputar VA & remote working<br>buat kamu yang serius tapi tetap asik.</p>
+
+      <div class="steps">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <span>Klik <span class="step-hl">Spin Topik</span> untuk dapat pertanyaan random</span>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <span>Klik <span class="step-hl">Mulai Jawab</span> untuk start timer 1 menit</span>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <span>Jawab dengan jujur & santai! ☕</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOPIC CARD -->
+    <div class="topic-section">
+      <div class="topic-card" id="topicCard">
+        <div class="topic-label">✦ Topik Hari Ini</div>
+        <div class="topic-text topic-placeholder" id="topicText">
+          Tekan tombol Spin<br>untuk mulai! 🎲
+        </div>
+      </div>
+      <div style="text-align:center">
+        <div class="topic-counter" id="topicCounter">📋 20 topik tersedia</div>
+      </div>
+    </div>
+
+    <!-- TIMER -->
+    <div class="timer-ring-wrap" id="timerSection" style="display:none">
+      <div class="timer-ring-container">
+        <svg class="timer-svg" viewBox="0 0 100 100">
+          <circle class="timer-track" cx="50" cy="50" r="45"/>
+          <circle class="timer-progress" id="timerProgress" cx="50" cy="50" r="45"/>
+        </svg>
+        <div class="timer-display">
+          <span class="timer-number" id="timerNumber">60</span>
+          <span class="timer-sec-label">detik</span>
+        </div>
+      </div>
+      <div class="timer-status" id="timerStatus">Siap mulai!</div>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="btn-row">
+      <button class="btn-spin" id="btnSpin" onclick="spinTopic()">
+        <span class="spin-icon">🎲</span> Spin Topik
+      </button>
+      <button class="btn-timer" id="btnTimer" onclick="toggleTimer()" style="display:none">
+        ▶ Mulai Jawab
+      </button>
+    </div>
+
+    <div class="gold-divider"></div>
+    <p class="footer-note">🌿 TemanKreativ · Remote Working Community · 2026</p>
+
+  </div>
+
+  <script>
+    const topics = [
+      "Apa hal pertama yang kamu lakuin setelah bangun tidur sebagai remote worker?",
+      "Gimana kamu jelasin kerjamu sebagai VA ke keluarga yang masih bingung?",
+      "Tools apa yang paling bikin hidupmu sebagai VA jadi lebih gampang?",
+      "Pernah nggak ngerasa guilty karena kerja dari rumah? Kenapa?",
+      "Kalau bisa kerja remote dari mana saja, kamu pilih kota mana dan kenapa?",
+      "Apa boundary paling penting yang kamu terapkan sebagai VA remote?",
+      "Gimana caramu tetap produktif saat koneksi internet lagi ngadat?",
+      "Ceritain pengalaman paling awkward saat meeting online pertamamu!",
+      "Apa perbedaan VA biasa dan VA yang benar-benar premium menurut kamu?",
+      "Gimana kamu membangun kepercayaan dengan klien yang belum pernah ketemu langsung?",
+      "Apa yang pertama kamu lakuin kalau deadline mepet tapi internet mati?",
+      "Remote working menurutmu lebih lonely atau lebih free? Kenapa?",
+      "Gimana caramu manage banyak klien sekaligus tanpa burnout?",
+      "Apa momen yang bikin kamu sadar karir remote working itu worth it?",
+      "Skill apa yang paling sering diminta klien ke VA di tahun 2026?",
+      "Kalau jadi bos bisnis, hal apa yang pertama kamu delegasikan ke VA?",
+      "Ceritain satu hal yang kamu wish tahu sebelum mulai jadi VA!",
+      "Gimana caramu menghadapi klien yang minta revisi tanpa batas tapi bayarnya segitu-segitu aja?",
+      "Rutinitas favoritmu buat nutup laptop dan 'pulang kerja' meski kerja dari rumah?",
+      "Kalau remote working adalah sebuah lagu, lagu apa yang paling cocok dan kenapa?"
+    ];
+
+    let usedTopics = [];
+    let currentTopic = null;
+    let timerInterval = null;
+    let timeLeft = 60;
+    let isRunning = false;
+    const TOTAL = 283; // circumference r=45
+
+    function spinTopic() {
+      // Reset timer if running
+      if (isRunning) stopTimer();
+
+      // Refill if all used
+      if (usedTopics.length >= topics.length) {
+        usedTopics = [];
+      }
+
+      // Pick random unused topic
+      let available = topics.filter((_, i) => !usedTopics.includes(i));
+      let randIdx = Math.floor(Math.random() * available.length);
+      let topicIdx = topics.indexOf(available[randIdx]);
+      usedTopics.push(topicIdx);
+      currentTopic = topics[topicIdx];
+
+      // Animate card
+      const topicEl = document.getElementById('topicText');
+      topicEl.classList.remove('topic-placeholder', 'fade-in');
+      topicEl.classList.add('fade-out');
+
+      setTimeout(() => {
+        topicEl.textContent = currentTopic;
+        topicEl.classList.remove('fade-out');
+        topicEl.classList.add('fade-in');
+      }, 300);
+
+      // Update counter
+      let remaining = topics.length - usedTopics.length;
+      document.getElementById('topicCounter').textContent =
+        remaining > 0 ? `📋 ${remaining} topik tersisa` : '🔄 Semua topik sudah diputar!';
+
+      // Show timer button & timer display
+      document.getElementById('btnTimer').style.display = 'flex';
+      document.getElementById('timerSection').style.display = 'flex';
+
+      // Reset timer display
+      resetTimerDisplay();
+    }
+
+    function resetTimerDisplay() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      timeLeft = 60;
+      document.getElementById('timerNumber').textContent = '60';
+      document.getElementById('timerStatus').textContent = 'Siap mulai!';
+      document.getElementById('timerProgress').style.strokeDashoffset = 0;
+      document.getElementById('timerProgress').classList.remove('urgent');
+      const btn = document.getElementById('btnTimer');
+      btn.classList.remove('running');
+      btn.innerHTML = '▶ Mulai Jawab';
+    }
+
+    function toggleTimer() {
+      if (!currentTopic) return;
+      if (isRunning) {
+        stopTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      isRunning = true;
+      const btn = document.getElementById('btnTimer');
+      btn.classList.add('running');
+      btn.innerHTML = '⏹ Stop';
+      document.getElementById('timerStatus').textContent = 'Waktu berjalan… jawab sekarang!';
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timerNumber').textContent = timeLeft;
+
+        // Ring progress
+        let offset = TOTAL * (1 - timeLeft / 60);
+        document.getElementById('timerProgress').style.strokeDashoffset = offset;
+
+        // Urgent color
+        if (timeLeft <= 10) {
+          document.getElementById('timerProgress').classList.add('urgent');
+          document.getElementById('timerNumber').style.color = '#e05c5c';
+        }
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          isRunning = false;
+          document.getElementById('timerStatus').textContent = '⏰ Waktu habis!';
+          btn.classList.remove('running');
+          btn.innerHTML = '🔄 Ulangi';
+          // Shake card
+          document.getElementById('topicCard').classList.add('shake');
+          setTimeout(() => document.getElementById('topicCard').classList.remove('shake'), 500);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      const btn = document.getElementById('btnTimer');
+      btn.classList.remove('running');
+      btn.innerHTML = '▶ Mulai Jawab';
+      document.getElementById('timerStatus').textContent = 'Dihentikan. Siap lagi?';
+      document.getElementById('timerNumber').style.color = '';
+    }
+  </script>
+</body>
+</html>
